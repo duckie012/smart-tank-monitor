@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/nav_dashboard">
+
+    <fragment
+        android:id="@+id/nav_dashboard"
+        android:name="com.smarttank.monitor.ui.fragment.DashboardFragment"
+        android:label="Dashboard"
+        tools:layout="@layout/fragment_dashboard" />
+
+    <fragment
+        android:id="@+id/nav_usage"
+        android:name="com.smarttank.monitor.ui.fragment.UsageFragment"
+        android:label="Usage"
+        tools:layout="@layout/fragment_usage" />
+
+    <fragment
+        android:id="@+id/nav_pump"
+        android:name="com.smarttank.monitor.ui.fragment.PumpFragment"
+        android:label="Pump"
+        tools:layout="@layout/fragment_pump" />
+
+    <fragment
+        android:id="@+id/nav_settings"
+        android:name="com.smarttank.monitor.ui.fragment.SettingsFragment"
+        android:label="Settings"
+        tools:layout="@layout/fragment_settings" />
+
+</navigation>
