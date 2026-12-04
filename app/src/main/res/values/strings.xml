@@ -1,3 +1,13 @@
 <resources>
-    <string name="app_name">smart water tank monitoring app</string>
+    <string name="app_name">Smart Tank Monitor</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_usage">Usage</string>
+    <string name="nav_pump">Pump</string>
+    <string name="nav_settings">Settings</string>
+    <string name="system_status_normal">System Status: Normal</string>
+    <string name="water_pump_power">Water Pump Power</string>
+    <string name="auto_refill_mode">Auto-Refill Mode</string>
+    <string name="refill_plus_10">Refill (+10%)</string>
+    <string name="drain_minus_10">Drain (-10%)</string>
+    <string name="save_settings">SAVE SETTINGS</string>
 </resources>
