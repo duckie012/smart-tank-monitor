@@ -223,7 +223,7 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchPump"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -231,7 +231,7 @@
                     android:text="Water Pump Power"
                     android:textSize="15sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/switchAutoRefill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
