@@ -38,7 +38,7 @@ class SimulationDataSource(initialConfig: TankConfig = TankConfig()) {
         currentLevelPercent = (currentLevelPercent + 10).coerceAtMost(100)
 
         // Hysteresis check
-        if (pumpMode == PumpMode.AUTOMATIC && TankCalculator.shouldStopPumpAuto(currentLevelPercent, config.highWaterThresholdPercent, pumpMode)) {
+        if (pumpMode == PumpMode.AUTOMATIC && TankCalculator.shouldStopPumpAuto(currentLevelPercent, config.pumpStopPercent, pumpMode)) {
             pumpState = PumpState.OFF
             emitState("Tank Full - Auto Pump Shutdown")
             return "Tank Full - Auto Pump Shutdown"
@@ -52,7 +52,7 @@ class SimulationDataSource(initialConfig: TankConfig = TankConfig()) {
         currentLevelPercent = (currentLevelPercent - 10).coerceAtLeast(0)
 
         // Hysteresis check
-        if (pumpMode == PumpMode.AUTOMATIC && TankCalculator.shouldStartPumpAuto(currentLevelPercent, config.lowWaterThresholdPercent, pumpMode)) {
+        if (pumpMode == PumpMode.AUTOMATIC && TankCalculator.shouldStartPumpAuto(currentLevelPercent, config.pumpStartPercent, pumpMode)) {
             pumpState = PumpState.ON
             emitState("Low Level - Auto Pump Start")
             return "Low Level - Auto Pump Start"

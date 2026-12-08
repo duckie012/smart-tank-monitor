@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.smarttank.monitor.data.local.entity.ReadingEntity
 import com.smarttank.monitor.databinding.FragmentUsageBinding
 import com.smarttank.monitor.ui.adapter.ReadingAdapter
 import com.smarttank.monitor.viewmodel.WaterTankViewModel
@@ -33,13 +32,27 @@ class UsageFragment : Fragment() {
         binding.rvReadings.layoutManager = LinearLayoutManager(requireContext())
         binding.rvReadings.adapter = adapter
 
-        // Sample initial data list
-        val sampleList = listOf(
-            ReadingEntity(timestamp = System.currentTimeMillis(), distanceCm = 50.0, waterLevelPercent = 75, volumeLitres = 750.0, source = "SIMULATION"),
-            ReadingEntity(timestamp = System.currentTimeMillis() - 3600000, distanceCm = 70.0, waterLevelPercent = 65, volumeLitres = 650.0, source = "SIMULATION"),
-            ReadingEntity(timestamp = System.currentTimeMillis() - 7200000, distanceCm = 110.0, waterLevelPercent = 50, volumeLitres = 500.0, source = "SIMULATION")
-        )
-        adapter.submitList(sampleList)
+        viewModel.recentReadings.observe(viewLifecycleOwner) { readings ->
+            adapter.submitList(readings)
+
+            if (readings.isNotEmpty()) {
+                var totalConsumed = 0.0
+                var totalRefilled = 0.0
+                for (i in 0 until readings.size - 1) {
+                    val curr = readings[i].volumeLitres
+                    val prev = readings[i + 1].volumeLitres
+                    val diff = curr - prev
+                    if (diff < 0) {
+                        totalConsumed += -diff
+                    } else if (diff > 0) {
+                        totalRefilled += diff
+                    }
+                }
+                binding.tvUsageEst.text = "Consumed: ~${totalConsumed.toInt()} L | Refilled: ~${totalRefilled.toInt()} L"
+            } else {
+                binding.tvUsageEst.text = "No usage history recorded yet."
+            }
+        }
     }
 
     override fun onDestroyView() {

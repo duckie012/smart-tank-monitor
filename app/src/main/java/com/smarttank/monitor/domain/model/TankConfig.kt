@@ -5,8 +5,8 @@ data class TankConfig(
     val capacityLitres: Double = 1000.0,
     val emptyDistanceCm: Double = 200.0,
     val fullDistanceCm: Double = 20.0,
-    val lowWaterThresholdPercent: Int = 30,
-    val highWaterThresholdPercent: Int = 95,
+    val pumpStartPercent: Int = 30,
+    val pumpStopPercent: Int = 95,
     val esp32BaseUrl: String = "http://192.168.1.100",
     val isSimulationMode: Boolean = true
 ) {
@@ -16,7 +16,7 @@ data class TankConfig(
                 emptyDistanceCm > fullDistanceCm &&
                 emptyDistanceCm > 0 &&
                 fullDistanceCm >= 0 &&
-                lowWaterThresholdPercent in 1..99 &&
-                highWaterThresholdPercent in 1..100 &&
-                lowWaterThresholdPercent < highWaterThresholdPercent
+                pumpStartPercent in 1..99 &&
+                pumpStopPercent in 1..100 &&
+                pumpStartPercent < pumpStopPercent
 }

@@ -1,55 +1,79 @@
 package com.smarttank.monitor.viewmodel
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
+import com.smarttank.monitor.data.local.entity.AlertEntity
+import com.smarttank.monitor.data.local.entity.PumpEventEntity
+import com.smarttank.monitor.data.local.entity.ReadingEntity
+import com.smarttank.monitor.data.repository.TankRepository
+import com.smarttank.monitor.data.repository.TankRepositoryImpl
+import com.smarttank.monitor.domain.model.PumpMode
+import com.smarttank.monitor.domain.model.TankConfig
 import com.smarttank.monitor.model.TankState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
-class WaterTankViewModel : ViewModel() {
+class WaterTankViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val _tankState = MutableLiveData(TankState())
-    val tankState: LiveData<TankState> get() = _tankState
+    private val repository: TankRepository = TankRepositoryImpl(application)
+
+    val tankState: LiveData<TankState> = repository.tankStateFlow.asLiveData()
+
+    private val _configFlow = MutableStateFlow(repository.getConfig())
+    val configFlow: StateFlow<TankConfig> = _configFlow
+
+    val recentReadings: LiveData<List<ReadingEntity>> = repository.getRecentReadings()
+    val recentPumpEvents: LiveData<List<PumpEventEntity>> = repository.getRecentPumpEvents()
+    val recentAlerts: LiveData<List<AlertEntity>> = repository.getRecentAlerts()
+
+    fun getConfig(): TankConfig = repository.getConfig()
+
+    fun updateConfig(config: TankConfig, onResult: (Boolean, String?) -> Unit) {
+        viewModelScope.launch {
+            val result = repository.updateConfig(config)
+            _configFlow.value = config
+            if (result.isSuccess) {
+                onResult(true, null)
+            } else {
+                onResult(false, result.exceptionOrNull()?.message ?: "Failed to update config")
+            }
+        }
+    }
 
     fun togglePump(isOn: Boolean) {
-        val current = _tankState.value ?: return
-        val message = if (isOn) "Pump Activated" else "Pump Stopped"
-        _tankState.value = current.copy(isPumpOn = isOn, statusMessage = message)
+        repository.togglePump(isOn)
+    }
+
+    fun setPumpMode(mode: PumpMode) {
+        repository.setPumpMode(mode)
     }
 
     fun toggleAutoRefill(isEnabled: Boolean) {
-        val current = _tankState.value ?: return
-        val message = if (isEnabled) "Auto-Refill Enabled" else "Auto-Refill Disabled"
-        _tankState.value = current.copy(isAutoRefillEnabled = isEnabled, statusMessage = message)
+        val mode = if (isEnabled) PumpMode.AUTOMATIC else PumpMode.MANUAL
+        repository.setPumpMode(mode)
+    }
+
+    fun calibrateEmptyTank(onResult: (Boolean, Double?, String?) -> Unit) {
+        viewModelScope.launch {
+            val result = repository.calibrateEmptyTank()
+            if (result.isSuccess) {
+                _configFlow.value = repository.getConfig()
+                onResult(true, result.getOrNull(), null)
+            } else {
+                onResult(false, null, result.exceptionOrNull()?.message ?: "Calibration failed")
+            }
+        }
     }
 
     fun simulateRefill() {
-        val current = _tankState.value ?: return
-        val newLevel = (current.waterLevelPercentage + 10).coerceAtMost(100)
-        val newVolume = (current.totalCapacityLiters * (newLevel / 100.0))
-
-        val autoStop = current.isAutoRefillEnabled && newLevel >= 100
-        val isPumpStillOn = if (autoStop) false else current.isPumpOn
-        val message = if (autoStop) "Tank Full - Auto Pump Shutdown" else "Refilling Water Tank..."
-
-        _tankState.value = current.copy(
-            waterLevelPercentage = newLevel,
-            currentVolumeLiters = newVolume,
-            isPumpOn = isPumpStillOn,
-            statusMessage = message
-        )
+        repository.simulateRefill()
     }
 
     fun simulateDrain() {
-        val current = _tankState.value ?: return
-        val newLevel = (current.waterLevelPercentage - 10).coerceAtLeast(0)
-        val newVolume = (current.totalCapacityLiters * (newLevel / 100.0))
-
-        val message = if (newLevel <= 15) "Warning: Critical Low Water Level!" else "Draining Water Tank..."
-
-        _tankState.value = current.copy(
-            waterLevelPercentage = newLevel,
-            currentVolumeLiters = newVolume,
-            statusMessage = message
-        )
+        repository.simulateDrain()
     }
 }

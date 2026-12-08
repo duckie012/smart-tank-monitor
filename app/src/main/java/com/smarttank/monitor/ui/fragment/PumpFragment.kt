@@ -27,12 +27,12 @@ class PumpFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel.tankState.observe(viewLifecycleOwner) { state ->
-            val statusText = if (state.isPumpOn) "ON" else "OFF"
+            val statusText = if (state.isPumpOn) "ON (Running)" else "OFF (Stopped)"
             val statusColor = if (state.isPumpOn) 0xFF4CAF50.toInt() else 0xFFD32F2F.toInt()
             binding.tvPumpLargeStatus.text = statusText
             binding.tvPumpLargeStatus.setTextColor(statusColor)
 
-            val modeText = if (state.isAutoRefillEnabled) "Mode: AUTOMATIC" else "Mode: MANUAL"
+            val modeText = if (state.isAutoRefillEnabled) "Mode: AUTOMATIC (Hysteresis Active)" else "Mode: MANUAL Override"
             binding.tvPumpModeDisplay.text = modeText
         }
 

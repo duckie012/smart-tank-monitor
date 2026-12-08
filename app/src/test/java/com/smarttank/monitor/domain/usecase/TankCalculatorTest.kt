@@ -93,7 +93,7 @@ class TankCalculatorTest {
         val invalidDistConfig = TankConfig(emptyDistanceCm = 20.0, fullDistanceCm = 200.0)
         assertFalse(invalidDistConfig.isValid)
 
-        val invalidThresholdConfig = TankConfig(lowWaterThresholdPercent = 95, highWaterThresholdPercent = 30)
+        val invalidThresholdConfig = TankConfig(pumpStartPercent = 95, pumpStopPercent = 30)
         assertFalse(invalidThresholdConfig.isValid)
     }
 }

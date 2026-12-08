@@ -33,10 +33,14 @@ class DashboardFragment : Fragment() {
     private fun setupObservers() {
         viewModel.tankState.observe(viewLifecycleOwner) { state ->
             binding.waterTankView.setWaterLevel(state.waterLevelPercentage, state.waterStatus)
-            binding.tvVolume.text = "${state.currentVolumeLiters.toInt()} L"
+            binding.tvVolume.text = "${state.currentVolumeLiters.toInt()} L / ${state.totalCapacityLiters.toInt()} L"
             binding.tvTemperature.text = "${state.waterTemperatureC} °C"
             binding.tvTds.text = "${state.waterTdsPpm} PPM"
-            binding.tvStatusMessage.text = "Status: ${state.statusMessage}"
+            binding.tvStatusMessage.text = state.statusMessage
+
+            val config = viewModel.getConfig()
+            binding.tvTankName.text = config.tankName
+            binding.tvSourceBadge.text = if (config.isSimulationMode) "SIMULATION" else "ESP32 LAN"
 
             if (binding.switchPump.isChecked != state.isPumpOn) {
                 binding.switchPump.isChecked = state.isPumpOn
@@ -44,6 +48,9 @@ class DashboardFragment : Fragment() {
             if (binding.switchAutoRefill.isChecked != state.isAutoRefillEnabled) {
                 binding.switchAutoRefill.isChecked = state.isAutoRefillEnabled
             }
+
+            // Hide/show simulation card based on mode
+            binding.simulationCard.visibility = if (config.isSimulationMode) View.VISIBLE else View.GONE
         }
     }
 

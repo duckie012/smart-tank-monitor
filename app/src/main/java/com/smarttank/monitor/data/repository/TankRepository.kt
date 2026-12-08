@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.StateFlow
 interface TankRepository {
     val tankStateFlow: StateFlow<TankState>
     fun getConfig(): TankConfig
-    fun updateConfig(config: TankConfig)
+    suspend fun updateConfig(config: TankConfig): Result<Unit>
 
     fun togglePump(isOn: Boolean, reason: String = "Manual User Toggle")
     fun setPumpMode(mode: PumpMode)
+
+    suspend fun calibrateEmptyTank(): Result<Double>
 
     fun simulateRefill()
     fun simulateDrain()

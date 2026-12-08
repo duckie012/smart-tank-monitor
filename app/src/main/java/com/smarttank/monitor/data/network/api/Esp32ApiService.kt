@@ -19,12 +19,15 @@ interface Esp32ApiService {
     @GET("api/settings")
     suspend fun getSettings(): Response<Esp32SettingsResponse>
 
+    @POST("api/settings")
+    suspend fun updateSettings(@Body request: Esp32SettingsRequest): Response<Esp32ActionResponse>
+
     @POST("api/pump")
     suspend fun controlPump(@Body request: Esp32PumpRequest): Response<Esp32ActionResponse>
 
     @POST("api/mode")
     suspend fun setMode(@Body request: Esp32ModeRequest): Response<Esp32ActionResponse>
 
-    @POST("api/settings")
-    suspend fun updateSettings(@Body request: Esp32SettingsRequest): Response<Esp32ActionResponse>
+    @POST("api/calibrate")
+    suspend fun calibrateEmptyTank(): Response<Esp32ActionResponse>
 }
